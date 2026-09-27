@@ -117,20 +117,20 @@ void mainLoop(SDL_Renderer* rend, vector<int>& board, int gridSize, int squareLe
     bool running = true;
     SDL_Event event;
     // keep showing window until we decide not to show it anymore
-    bool haventWonYet = true;
+    bool haventWonYet = true; // can be used when we want the user to not be able to play anymore 
     while (running) {
         // Poll for events
         while (SDL_PollEvent(&event)) {
             // Check for the quit event
-            if (loc == gridSize * (gridSize - 1) - 2 and haventWonYet) {
+            if (loc == gridSize * (gridSize - 1) - 2 ){// and haventWonYet) {
                 haventWonYet = false;
                 cout << "Winning possition";
-                RenderWinning(rend);
+                //RenderWinning(rend);
             }
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
             }
-            if (event.type == SDL_EVENT_KEY_DOWN and haventWonYet) {
+            if (event.type == SDL_EVENT_KEY_DOWN) {// and haventWonYet) {
                 bool newLittle = false; // a flag to make sure only the keys we wnat to be pressed create a new frame
                 int newLocation = loc;
                 switch (event.key.scancode) {
@@ -226,50 +226,6 @@ void drawplayer(SDL_Renderer* rend, float xp, float yp, float dx, float dy) {
 
     SDL_SetRenderDrawColor(rend, 255, 0, 255, 255);
     SDL_RenderLine(rend, xp + 5, yp + 5, xp + 5 + dx * 5, yp + 5 + dy * 5);
-}
-
-int main(int argc, char* argv[]) {
-    int SCREENSIZE = 500;
-
-    SDL_Window* screen = nullptr;
-    SDL_Renderer* render = nullptr;
-
-    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-        cout << SDL_GetError();
-        cout << " window error";
-        return 1;
-    }
-
-    // make window
-    if (!SDL_CreateWindowAndRenderer(
-        "Maze Game", SCREENSIZE, SCREENSIZE, NULL, &screen, &render)) {
-        cout << SDL_GetError();
-        cout << " window and render error";
-        SDL_Quit();
-        return 1;
-    }
-
-    SDL_SetRenderDrawColor(render, 0, 0, 0, 255);
-    SDL_RenderClear(render);
-
-    vector<int> boxes;
-
-    int n = 7; // any number above 26 does not run; reason unknown
-    int realWidth = 2 * n + 1;
-    makeGrid(n, boxes);
-    //showVector(boxes, n); // showing original board
-
-    int playerLocation = realWidth + 1;
-
-    int boxsize = SCREENSIZE / (realWidth + 1); // how big we want the squares to be
-
-    SDL_RenderClear(render);
-    renderBoard(render, boxes, realWidth, boxsize, playerLocation + 1, playerLocation);
-    SDL_RenderPresent(render);
-
-    mainLoop(render, boxes, realWidth, boxsize, playerLocation);
-
-    return 0;
 }
 
 int NOTmain(int argc, char* argv[]) {
@@ -449,5 +405,322 @@ int NOT2main(int argc, char* argv[]) {
         }
     }
 
+    return 0;
+}
+
+int NOT3main(int argc, char* argv[]) {
+    int SCREENSIZE = 500;
+
+    SDL_Window* screen = nullptr;
+    SDL_Renderer* render = nullptr;
+
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        cout << SDL_GetError();
+        cout << " window error";
+        return 1;
+    }
+
+    // make window
+    if (!SDL_CreateWindowAndRenderer(
+        "Maze Game", SCREENSIZE, SCREENSIZE, NULL, &screen, &render)) {
+        cout << SDL_GetError();
+        cout << " window and render error";
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_SetRenderDrawColor(render, 0, 0, 0, 255);
+    SDL_RenderClear(render);
+
+    vector<int> boxes;
+
+    int n = 4; // any number above 26 does not run; reason unknown
+    int realWidth = 2 * n + 1;
+    makeGrid(n, boxes);
+    //showVector(boxes, n); // showing original board
+
+    int playerLocation = realWidth + 1;
+
+    int boxsize = SCREENSIZE / (realWidth + 1); // how big we want the squares to be
+
+    SDL_RenderClear(render);
+    renderBoard(render, boxes, realWidth, boxsize, playerLocation + 1, playerLocation);
+    SDL_RenderPresent(render);
+
+    mainLoop(render, boxes, realWidth, boxsize, playerLocation);
+
+    return 0;
+}
+
+// --- Renamed main to 2DmazeGen ---
+static int TwoDMazeGen(int argc, char* argv[]) {
+    int SCREENSIZE = 500;
+
+    SDL_Window* screen = nullptr;
+    SDL_Renderer* render = nullptr;
+
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        cout << SDL_GetError();
+        cout << " window error";
+        return 1;
+    }
+
+    // make window
+    if (!SDL_CreateWindowAndRenderer(
+        "Maze Game", SCREENSIZE, SCREENSIZE, NULL, &screen, &render)) {
+        cout << SDL_GetError();
+        cout << " window and render error";
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_SetRenderDrawColor(render, 0, 0, 0, 255);
+    SDL_RenderClear(render);
+
+    vector<int> boxes;
+
+    int n = 4; // any number above 26 does not run; reason unknown
+    int realWidth = 2 * n + 1;
+    makeGrid(n, boxes);
+
+    int playerLocation = realWidth + 1;
+
+    int boxsize = SCREENSIZE / (realWidth + 1); // how big we want the squares to be
+
+    SDL_RenderClear(render);
+    renderBoard(render, boxes, realWidth, boxsize, playerLocation + 1, playerLocation);
+    SDL_RenderPresent(render);
+
+    mainLoop(render, boxes, realWidth, boxsize, playerLocation);
+
+    return 0;
+}
+
+// --- New main function for 2.5D raycasting ---
+int main(int argc, char* argv[]) {
+    int SCREENSIZE = 800;
+    int n = 3; // Maze size
+    int realWidth = 2 * n + 1;
+
+    SDL_Window* screen = nullptr;
+    SDL_Renderer* render = nullptr;
+
+    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+        cout << SDL_GetError();
+        cout << " window error";
+        return 1;
+    }
+
+    if (!SDL_CreateWindowAndRenderer(
+        "2.5D Maze Raycaster", SCREENSIZE, SCREENSIZE, NULL, &screen, &render)) {
+        cout << SDL_GetError();
+        cout << " window and render error";
+        SDL_Quit();
+        return 1;
+    }
+
+    vector<int> maze;
+    makeGrid(n, maze);
+
+    // Find a valid starting position (first open cell)
+    double posX = 1.5, posY = 1.5;
+    bool found = false;
+	double dirX = 1, dirY = 0; // Initial direction
+    for (int y = 1; y < realWidth - 1 && !found; ++y) {
+        for (int x = 1; x < realWidth - 1; ++x) {
+            if (maze[y * realWidth + x] == 0) {
+                posX = x + 0.5;
+                posY = y + 0.5;
+                found = true;
+                // --- Determine facing direction ---
+                // Check right
+                if (maze[y * realWidth + (x + 1)] == 0) {
+                    dirX = 1; dirY = 0;
+                }
+                // Check left
+                else if (maze[y * realWidth + (x - 1)] == 0) {
+                    dirX = -1; dirY = 0;
+                }
+                // Check down
+                else if (maze[(y + 1) * realWidth + x] == 0) {
+                    dirX = 0; dirY = 1;
+                }
+                // Check up
+                else if (maze[(y - 1) * realWidth + x] == 0) {
+                    dirX = 0; dirY = -1;
+                }
+                break;
+            }
+        }
+    }
+    // If you want to keep the FOV, set planeX/planeY after dirX/dirY:
+    double planeX = dirY * 0.66;
+    double planeY = -dirX * 0.66;
+
+    // --- Key state flags ---
+    bool moveForward = false, moveBackward = false, turnLeft = false, turnRight = false;
+
+    bool running = true;
+    SDL_Event event;
+
+    while (running) {
+        // --- Input handling: set/clear key states ---
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) running = false;
+            if (event.type == SDL_EVENT_KEY_DOWN) {
+                switch (event.key.scancode) {
+                case SDL_SCANCODE_W: case SDL_SCANCODE_UP:    moveForward = true; break;
+                case SDL_SCANCODE_S: case SDL_SCANCODE_DOWN:  moveBackward = true; break;
+                case SDL_SCANCODE_A: case SDL_SCANCODE_LEFT:  turnLeft = true; break;
+                case SDL_SCANCODE_D: case SDL_SCANCODE_RIGHT: turnRight = true; break;
+                }
+            }
+            if (event.type == SDL_EVENT_KEY_UP) {
+                switch (event.key.scancode) {
+                case SDL_SCANCODE_W: case SDL_SCANCODE_UP:    moveForward = false; break;
+                case SDL_SCANCODE_S: case SDL_SCANCODE_DOWN:  moveBackward = false; break;
+                case SDL_SCANCODE_A: case SDL_SCANCODE_LEFT:  turnLeft = false; break;
+                case SDL_SCANCODE_D: case SDL_SCANCODE_RIGHT: turnRight = false; break;
+                }
+            }
+        }
+
+        // --- Movement and rotation based on key states ---
+        double moveSpeed = 0.1;
+        double rotSpeed = 0.05;
+
+        if (moveForward) {
+            double nextX = posX + dirX * moveSpeed;
+            double nextY = posY + dirY * moveSpeed;
+            if (nextX >= 0 && nextX < realWidth && maze[int(posY) * realWidth + int(nextX)] == 0)
+                posX = nextX;
+            if (nextY >= 0 && nextY < realWidth && maze[int(nextY) * realWidth + int(posX)] == 0)
+                posY = nextY;
+        }
+        if (moveBackward) {
+            double nextX = posX - dirX * moveSpeed;
+            double nextY = posY - dirY * moveSpeed;
+            if (nextX >= 0 && nextX < realWidth && maze[int(posY) * realWidth + int(nextX)] == 0)
+                posX = nextX;
+            if (nextY >= 0 && nextY < realWidth && maze[int(nextY) * realWidth + int(posX)] == 0)
+                posY = nextY;
+        }
+        if (turnLeft) {
+            double oldDirX = dirX;
+            dirX = dirX * cos(rotSpeed) - dirY * sin(rotSpeed);
+            dirY = oldDirX * sin(rotSpeed) + dirY * cos(rotSpeed);
+            double oldPlaneX = planeX;
+            planeX = planeX * cos(rotSpeed) - planeY * sin(rotSpeed);
+            planeY = oldPlaneX * sin(rotSpeed) + planeY * cos(rotSpeed);
+        }
+        if (turnRight) {
+            double oldDirX = dirX;
+            dirX = dirX * cos(-rotSpeed) - dirY * sin(-rotSpeed);
+            dirY = oldDirX * sin(-rotSpeed) + dirY * cos(-rotSpeed);
+            double oldPlaneX = planeX;
+            planeX = planeX * cos(-rotSpeed) - planeY * sin(-rotSpeed);
+            planeY = oldPlaneX * sin(-rotSpeed) + planeY * cos(-rotSpeed);
+        }
+
+        // --- Raycasting rendering ---
+        SDL_SetRenderDrawColor(render, 30, 30, 30, 255);
+        SDL_RenderClear(render);
+
+        for (int x = 0; x < SCREENSIZE; x++) {
+            double cameraX = 2 * x / double(SCREENSIZE) - 1;
+            double rayDirX = dirX + planeX * cameraX;
+            double rayDirY = dirY + planeY * cameraX;
+
+            int mapX = int(posX);
+            int mapY = int(posY);
+
+            double sideDistX;
+            double sideDistY;
+
+            double deltaDistX = (rayDirX == 0) ? 1e30 : fabs(1 / rayDirX);
+            double deltaDistY = (rayDirY == 0) ? 1e30 : fabs(1 / rayDirY);
+            double perpWallDist;
+
+            int stepX, stepY;
+            int hit = 0;
+            int side;
+
+            if (rayDirX < 0) {
+                stepX = -1;
+                sideDistX = (posX - mapX) * deltaDistX;
+            }
+            else {
+                stepX = 1;
+                sideDistX = (mapX + 1.0 - posX) * deltaDistX;
+            }
+            if (rayDirY < 0) {
+                stepY = -1;
+                sideDistY = (posY - mapY) * deltaDistY;
+            }
+            else {
+                stepY = 1;
+                sideDistY = (mapY + 1.0 - posY) * deltaDistY;
+            }
+
+            // Perform DDA
+            while (hit == 0) {
+                if (sideDistX < sideDistY) {
+                    sideDistX += deltaDistX;
+                    mapX += stepX;
+                    side = 0;
+                }
+                else {
+                    sideDistY += deltaDistY;
+                    mapY += stepY;
+                    side = 1;
+                }
+                // Bounds check before accessing maze
+                if (mapX < 0 || mapX >= realWidth || mapY < 0 || mapY >= realWidth) {
+                    hit = 1; // treat as wall
+                }
+                else if (maze[mapY * realWidth + mapX] > 0) {
+                    hit = 1;
+                }
+            }
+
+            if (side == 0)
+                perpWallDist = (sideDistX - deltaDistX);
+            else
+                perpWallDist = (sideDistY - deltaDistY);
+
+            int lineHeight = (int)(SCREENSIZE / perpWallDist);
+
+            int drawStart = -lineHeight / 2 + SCREENSIZE / 2;
+            if (drawStart < 0) drawStart = 0;
+            int drawEnd = lineHeight / 2 + SCREENSIZE / 2;
+            if (drawEnd >= SCREENSIZE) drawEnd = SCREENSIZE - 1;
+
+            // Choose wall color
+            int wallType = 1;
+            if (mapX >= 0 && mapX < realWidth && mapY >= 0 && mapY < realWidth)
+                wallType = maze[mapY * realWidth + mapX];
+            Uint8 r = 200, g = 200, b = 200;
+            switch (wallType) {
+            case 1: r = 200; g = 200; b = 200; break;
+            case 2: r = 0; g = 255; b = 0; break;
+            case 3: r = 255; g = 255; b = 0; break;
+            case 4: r = 0; g = 0; b = 255; break;
+            case 5: r = 255; g = 0; b = 255; break;
+            case 6: r = 255; g = 165; b = 0; break;
+            case 7: r = 0; g = 128; b = 128; break;
+            case 8: r = 50; g = 205; b = 50; break;
+            case 9: r = 255; g = 0; b = 0; break;
+            }
+            if (side == 1) { r /= 2; g /= 2; b /= 2; }
+
+            SDL_SetRenderDrawColor(render, r, g, b, 255);
+            SDL_RenderLine(render, x, drawStart, x, drawEnd);
+        }
+
+        SDL_RenderPresent(render);
+        SDL_Delay(16);
+    }
+
+    SDL_Quit();
     return 0;
 }
