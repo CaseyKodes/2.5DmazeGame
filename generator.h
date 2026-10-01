@@ -16,7 +16,7 @@ int randomNum(int min, int max) {
 
 void DepthFirstSearch(GraphList& m, int position, stack<int> s) {
 
-	// make down that we have visited the current node
+	// mark down that we have visited the current node
 	m.SetVisited(position);
 
 	// need to check that there are any neighboring edges to go to 

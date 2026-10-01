@@ -499,7 +499,7 @@ static int TwoDMazeGen(int argc, char* argv[]) {
 // --- New main function for 2.5D raycasting ---
 int main(int argc, char* argv[]) {
     int SCREENSIZE = 800;
-    int n = 3; // Maze size
+    int n = 8; // Maze size
     int realWidth = 2 * n + 1;
 
     SDL_Window* screen = nullptr;
@@ -626,6 +626,10 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(render, 30, 30, 30, 255);
         SDL_RenderClear(render);
 
+        // draws a line for every pixel accros the screen, 
+        // if we want to change that we gotta change this forloop 
+        // and some of the parameters on the lines at the end
+
         for (int x = 0; x < SCREENSIZE; x++) {
             double cameraX = 2 * x / double(SCREENSIZE) - 1;
             double rayDirX = dirX + planeX * cameraX;
@@ -695,8 +699,35 @@ int main(int argc, char* argv[]) {
             int drawEnd = lineHeight / 2 + SCREENSIZE / 2;
             if (drawEnd >= SCREENSIZE) drawEnd = SCREENSIZE - 1;
 
-            // Choose wall color
-            int wallType = 1;
+            // Choose wall color based off of distance from end
+            // now wanting wall color to be based off of how close it is to the exit 
+            // use radii to determine how far, by that we say each wall has a grid point
+            // we will use the smaller number of the 2 coords to determine what color to use
+            // those colors will need to be determined how they change at compile time
+            // different size maps change the step size
+            // still want to vertical or horizontal wall to make slightly different colors
+            // need to check which is smaller mapY or mapX
+            // red in rgb is 255,0,0 | green is 0,255,0
+            // realWidth is how many radii there are
+            // each radii needs to have exactly a change in color of 255/(realWidth/2)
+            // increase the amount of green in the wall until the middle radii
+            // then decrease the amount of red in the wall
+
+            int radii = max(mapY, mapX);
+            Uint8 r = 0, g = 0, b = 0;
+            if (radii < realWidth / 2) {
+                // we are closer to the start than the end
+                r = 255;
+                g = radii * (255 / (realWidth / 2));
+            }
+            else {
+                // we are closer to the end than the start
+                g = 255;
+                r = 255 - radii * (255 / (realWidth / 2));
+            }
+            
+            // old color choice based off of number in map
+            /*int wallType = 1;
             if (mapX >= 0 && mapX < realWidth && mapY >= 0 && mapY < realWidth)
                 wallType = maze[mapY * realWidth + mapX];
             Uint8 r = 200, g = 200, b = 200;
@@ -711,8 +742,9 @@ int main(int argc, char* argv[]) {
             case 8: r = 50; g = 205; b = 50; break;
             case 9: r = 255; g = 0; b = 0; break;
             }
-            if (side == 1) { r /= 2; g /= 2; b /= 2; }
+            */
 
+			if (side == 1) { r /= 2; g /= 2; b /= 2; } // line use to distringush between vertical and horizontal walls
             SDL_SetRenderDrawColor(render, r, g, b, 255);
             SDL_RenderLine(render, x, drawStart, x, drawEnd);
         }
