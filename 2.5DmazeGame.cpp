@@ -43,7 +43,7 @@ void makeGrid(int n, vector<int>& board)
     }
 }
 
-// renders top down version of maze 
+// renders top down version of maze with player in it
 bool renderBoard(SDL_Renderer* rend, vector<int>& board, int boardLength, int boxsize, int oldloc, int newloc) {
 
     // check if the location we want to player to be in is a valid location
@@ -100,18 +100,8 @@ bool renderBoard(SDL_Renderer* rend, vector<int>& board, int boardLength, int bo
     return toreturn;
 }
 
-// still needs work but not important until game can be run in full
-void RenderWinning(SDL_Renderer* rend) {
-    SDL_SetRenderDrawColor(rend, 255, 0, 255, 255);
-
-    // instead of drawing text what if I draw a crown
-
-
-    SDL_RenderClear(rend);
-    SDL_RenderPresent(rend);
-}
-
 // when you could move in 4 directions instead of rotating
+// this is not called anymore need to reoganize code
 void mainLoop(SDL_Renderer* rend, vector<int>& board, int gridSize, int squareLen, int loc) {
 
     bool running = true;
@@ -174,6 +164,7 @@ void mainLoop(SDL_Renderer* rend, vector<int>& board, int gridSize, int squareLe
     }
 }
 
+// may be redundant not sure if it is needed
 void drawboard(SDL_Renderer* rend, vector<int> board, int boardlen, float boxSize) {
 
     for (int i = 0; i < board.size(); i++) {
@@ -219,6 +210,8 @@ void drawboard(SDL_Renderer* rend, vector<int> board, int boardlen, float boxSiz
     }
 }
 
+// this was only for the 2d version, but if we want a mini map it could be cool
+// would just need to determine the scalling of the mini map and the player position on it
 void drawplayer(SDL_Renderer* rend, float xp, float yp, float dx, float dy) {
     SDL_FRect player = { xp, yp, 10,10 };
     SDL_SetRenderDrawColor(rend, 255, 255, 0, 255);
@@ -228,6 +221,7 @@ void drawplayer(SDL_Renderer* rend, float xp, float yp, float dx, float dy) {
     SDL_RenderLine(rend, xp + 5, yp + 5, xp + 5 + dx * 5, yp + 5 + dy * 5);
 }
 
+//three 'NOTmain' functions were for old development probably can get rid of
 int NOTmain(int argc, char* argv[]) {
     //define screen size and grid block size
     int SCREENSIZE = 500;
@@ -452,7 +446,7 @@ int NOT3main(int argc, char* argv[]) {
     return 0;
 }
 
-// --- Renamed main to 2DmazeGen ---
+// --- Renamed main to 2DmazeGen --- but never called?
 static int TwoDMazeGen(int argc, char* argv[]) {
     int SCREENSIZE = 500;
 
@@ -497,6 +491,8 @@ static int TwoDMazeGen(int argc, char* argv[]) {
 }
 
 // --- New main function for 2.5D raycasting ---
+// this is the true main function it actually doe evrything inside of it
+// need to refactor so it functions like a real main function not the whole game
 int main(int argc, char* argv[]) {
     int SCREENSIZE = 800;
     int n = 8; // Maze size
@@ -586,7 +582,7 @@ int main(int argc, char* argv[]) {
         }
 
         // --- Movement and rotation based on key states ---
-        double moveSpeed = 0.1;
+        double moveSpeed = 0.04;
         double rotSpeed = 0.05;
 
         if (moveForward) {
@@ -626,11 +622,8 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(render, 30, 30, 30, 255);
         SDL_RenderClear(render);
 
-        // draws a line for every pixel accros the screen, 
-        // if we want to change that we gotta change this forloop 
-        // and some of the parameters on the lines at the end
-
-        for (int x = 0; x < SCREENSIZE; x++) {
+		int columnWidth = 2; // Width of each vertical slice drawn
+        for (int x = 0; x < SCREENSIZE; x+=columnWidth) {
             double cameraX = 2 * x / double(SCREENSIZE) - 1;
             double rayDirX = dirX + planeX * cameraX;
             double rayDirY = dirY + planeY * cameraX;
@@ -692,7 +685,8 @@ int main(int argc, char* argv[]) {
             else
                 perpWallDist = (sideDistY - deltaDistY);
 
-            int lineHeight = (int)(SCREENSIZE / perpWallDist);
+            int scallingFactor = 3;// scalling this value can make the maze seem more open 
+            int lineHeight = (int)(SCREENSIZE / perpWallDist / scallingFactor); 
 
             int drawStart = -lineHeight / 2 + SCREENSIZE / 2;
             if (drawStart < 0) drawStart = 0;
@@ -707,32 +701,28 @@ int main(int argc, char* argv[]) {
             // different size maps change the step size
             // still want to vertical or horizontal wall to make slightly different colors
             // need to check which is smaller mapY or mapX
-            // red in rgb is 255,0,0 | green is 0,255,0
             // realWidth is how many radii there are
-            // each radii needs to have exactly a change in color of 255/(realWidth/2)
-            // increase the amount of green in the wall until the middle radii
-            // then decrease the amount of red in the wall
+            int radii = min(mapY, mapX);
+            Uint8 r_init = 255, g_init = 0, b_init = 0;
+            Uint8 r_end = 0, g_end = 0, b_end = 255;
 
-            int radii = max(mapY, mapX);
-            Uint8 r = 0, g = 0, b = 0;
-            if (radii < realWidth / 2) {
-                // we are closer to the start than the end
-                r = 255;
-                g = radii * (255 / (realWidth / 2));
-            }
-            else {
-                // we are closer to the end than the start
-                g = 255;
-                r = 255 - radii * (255 / (realWidth / 2));
-            }
+            float location_factor = float(radii) / (realWidth / 2.0f); // t in [0, 1]
+            if (location_factor > 1.0f) location_factor = 1.0f; // Clamp to 1.0
+
+			Uint8 r_cur, g_cur, b_cur;
+			r_cur = r_init + ((r_end - r_init) * location_factor);
+			g_cur = g_init + ((g_end - g_init) * location_factor);
+			b_cur = b_init + ((b_end - b_init) * location_factor);
             
-            // old color choice based off of number in map
-            /*int wallType = 1;
+            // old color choice based off of number in map could be interesting for premade maps
+            /*
+            int wallType = 1;
             if (mapX >= 0 && mapX < realWidth && mapY >= 0 && mapY < realWidth)
                 wallType = maze[mapY * realWidth + mapX];
             Uint8 r = 200, g = 200, b = 200;
             switch (wallType) {
-            case 1: r = 200; g = 200; b = 200; break;
+            case 1: r = 200; g = 200; b = 200; break;++-
+
             case 2: r = 0; g = 255; b = 0; break;
             case 3: r = 255; g = 255; b = 0; break;
             case 4: r = 0; g = 0; b = 255; break;
@@ -744,9 +734,11 @@ int main(int argc, char* argv[]) {
             }
             */
 
-			if (side == 1) { r /= 2; g /= 2; b /= 2; } // line use to distringush between vertical and horizontal walls
-            SDL_SetRenderDrawColor(render, r, g, b, 255);
-            SDL_RenderLine(render, x, drawStart, x, drawEnd);
+			if (side == 1) { r_cur /= 2; g_cur /= 2; b_cur /= 2; } // line use to distringush between vertical and horizontal walls
+            SDL_SetRenderDrawColor(render, r_cur, g_cur, b_cur, 255);
+            // Draw a filled vertical rectangle instead of a single line
+            SDL_FRect column = { (float)x, (float)drawStart, (float)columnWidth, (float)(drawEnd - drawStart) };
+            SDL_RenderFillRect(render, &column);
         }
 
         SDL_RenderPresent(render);
